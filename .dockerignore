@@ -1,0 +1,47 @@
+# Virtual environment
+myEnv/
+venv/
+env/
+.env
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Git
+.git/
+.gitignore
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Documentation
+README.md
+*.md
+
+# Test files
+test_*.py
+*_test.py
+
+# Logs
+*.log
+
+# Data files (if any)
+*.json
+*.jsonl
+*.csv
+
+# Docker files (except for multi-stage builds)
+Dockerfile*
+docker-compose*.yml

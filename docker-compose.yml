@@ -1,0 +1,53 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: crawl4ai-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: law-crawling
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongo-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - crawl4ai-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--username", "admin", "--password", "password123", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  crawl4ai-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crawl4ai-crawler
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      - MONGO_DATABASE_HOST=mongodb://admin:password123@mongodb:27017/
+      - MONGO_DATABASE_NAME=law-crawling
+    volumes:
+      - ./output:/app/output
+    networks:
+      - crawl4ai-network
+    entrypoint: ["/bin/bash", "/app/entrypoint.sh"]
+    command: ["python", "-m", "crawling.crawler", "--pages", "5"]
+    # Uncomment the following to override for development
+    # volumes:
+    #   - .:/app
+    # command: ["python", "-m", "crawling.crawler", "--pages", "2"]
+
+networks:
+  crawl4ai-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local

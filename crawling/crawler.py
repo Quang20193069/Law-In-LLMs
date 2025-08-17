@@ -186,7 +186,7 @@ async def save_items_to_mongodb(items: List[QAItem], batch_size: int = 100):
         return
     
     try:
-        db = connection[settings.MONGO_DATABASE_NAME]
+        db = connection.get_database()
         collection = db["lawsQA_items"]
         
         # Process in batches to avoid memory issues with large datasets
@@ -234,7 +234,10 @@ async def main(output_path: str = "output.jsonl", pages: int = 10):
         print(f"\nCrawling completed!")
         print(f"Total items: {total_items}")
         print(f"Total time: {elapsed_time:.2f} seconds")
-        print(f"Average time per item: {elapsed_time/total_items:.2f} seconds")
+        if total_items > 0:
+            print(f"Average time per item: {elapsed_time/total_items:.2f} seconds")
+        else:
+            print("No items were crawled successfully.")
         
     finally:
         try:
